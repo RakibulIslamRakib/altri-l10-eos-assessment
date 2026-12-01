@@ -54,3 +54,6 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 pgdata/
+
+# Video deliverables (uploaded to Loom/YouTube)
+*.mp4
