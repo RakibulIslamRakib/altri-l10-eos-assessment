@@ -31,8 +31,8 @@ class TimeProvider:
         return cls.get_week_start(cls.today_company())
 
     @classmethod
-    def get_rolling_13_weeks(cls) -> list[str]:
-        curr = cls.get_current_week_start()
+    def get_rolling_13_weeks(cls, week_offset: int = 0) -> list[str]:
+        curr = cls.get_current_week_start() + timedelta(weeks=week_offset)
         return [(curr - timedelta(weeks=12 - i)).isoformat() for i in range(13)]
 
     @classmethod

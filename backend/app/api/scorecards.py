@@ -17,10 +17,11 @@ router = APIRouter(prefix="/api/teams/{team_id}/scorecard", tags=["Scorecard"])
 @router.get("", response_model=ScorecardResponse)
 def get_team_scorecard(
     team_id: str,
+    week_offset: int = 0,
     team: Team = Depends(require_team_access),
     db: Session = Depends(get_db)
 ):
-    weeks_13 = TimeProvider.get_rolling_13_weeks()
+    weeks_13 = TimeProvider.get_rolling_13_weeks(week_offset=week_offset)
     current_week_str = TimeProvider.get_current_week_start().isoformat()
     last_closed_week_str = TimeProvider.get_last_closed_week_start().isoformat()
 

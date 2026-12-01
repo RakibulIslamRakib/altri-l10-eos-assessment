@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { api } from "@/lib/api";
-import { AlertCircle, CheckCircle2, Clock, PlusCircle, Search, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, PlusCircle, Search, X, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 
 interface ScorecardSectionProps {
   teamId: string;
@@ -48,10 +48,11 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "off_track" | "on_track">("all");
+  const [weekOffset, setWeekOffset] = useState<number>(0);
 
   const loadScorecard = () => {
     setLoading(true);
-    api.getScorecard(teamId)
+    api.getScorecard(teamId, weekOffset)
       .then((res) => {
         setData(res);
         setLoading(false);
@@ -66,7 +67,7 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
     loadScorecard();
     window.addEventListener("altri_user_changed", loadScorecard);
     return () => window.removeEventListener("altri_user_changed", loadScorecard);
-  }, [teamId]);
+  }, [teamId, weekOffset]);
 
   const handleStartEdit = (mId: string, week: string, currentVal?: number) => {
     if (isReadOnly) return;
@@ -217,17 +218,46 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
           </div>
         </div>
 
-        {/* Visual Legend */}
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> On Track
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <AlertCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" /> Off Track
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" /> Pending
-          </span>
+        {/* Sliding 13-Week Window Controls + Visual Legend */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setWeekOffset((w) => w - 13)}
+              title="Previous 13 weeks"
+              className="inline-flex items-center gap-0.5 rounded px-2 py-1 font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" /> Prev 13w
+            </button>
+            <button
+              type="button"
+              onClick={() => setWeekOffset(0)}
+              disabled={weekOffset === 0}
+              className="inline-flex items-center gap-1 rounded px-2 py-1 font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
+            >
+              <Calendar className="h-3 w-3" /> Current
+            </button>
+            <button
+              type="button"
+              onClick={() => setWeekOffset((w) => w + 13)}
+              title="Next 13 weeks"
+              className="inline-flex items-center gap-0.5 rounded px-2 py-1 font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              Next 13w <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> On Track
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <AlertCircle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" /> Off Track
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" /> Pending
+            </span>
+          </div>
         </div>
       </div>
 
