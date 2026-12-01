@@ -8,7 +8,7 @@ CHICAGO_TZ = ZoneInfo(settings.COMPANY_TIMEZONE)
 class TimeProvider:
     @classmethod
     def now_utc(cls) -> datetime:
-        now_str = os.getenv("APP_NOW", settings.APP_NOW)
+        now_str = os.getenv("APP_NOW", settings.APP_NOW).strip()
         dt = datetime.fromisoformat(now_str.replace("Z", "+00:00"))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=ZoneInfo("UTC"))

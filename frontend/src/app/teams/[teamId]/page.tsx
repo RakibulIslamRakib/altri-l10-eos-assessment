@@ -1,13 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api, getCurrentUserId } from "@/lib/api";
+import { api } from "@/lib/api";
 import { ScorecardSection } from "@/components/ScorecardSection";
 import { IssuesSection } from "@/components/IssuesSection";
 import { TodosSection } from "@/components/TodosSection";
 import { RocksSection } from "@/components/RocksSection";
-import { Play, ShieldAlert, Users, Radio } from "lucide-react";
+import { Play, ShieldAlert, Radio, BarChart3, AlertCircle, CheckSquare, Target } from "lucide-react";
+
+type TabId = "scorecard" | "issues" | "todos" | "rocks";
+
+const TABS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "scorecard", label: "Scorecard", icon: BarChart3 },
+  { id: "issues", label: "Issues (IDS)", icon: AlertCircle },
+  { id: "todos", label: "To-Dos", icon: CheckSquare },
+  { id: "rocks", label: "Rocks", icon: Target },
+];
 
 export default function TeamPage() {
   const params = useParams();
@@ -19,8 +28,10 @@ export default function TeamPage() {
   const [activeMeeting, setActiveMeeting] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabId>("scorecard");
   const [issuesRefreshKey, setIssuesRefreshKey] = useState(0);
   const [todosRefreshKey, setTodosRefreshKey] = useState(0);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const loadPageData = async () => {
     setLoading(true);
@@ -60,20 +71,39 @@ export default function TeamPage() {
     }
   };
 
+  const handleSelectTab = (tabId: TabId) => {
+    setActiveTab(tabId);
+    tabRefs.current[tabId]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = TABS[(idx + 1) % TABS.length];
+      handleSelectTab(next.id);
+      tabRefs.current[next.id]?.focus();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prev = TABS[(idx - 1 + TABS.length) % TABS.length];
+      handleSelectTab(prev.id);
+      tabRefs.current[prev.id]?.focus();
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="text-sm text-gray-500 font-medium">Loading team workspace...</div>
+        <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading team workspace...</div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-lg mt-12 rounded-xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
-        <ShieldAlert className="mx-auto h-10 w-10 text-rose-600" />
-        <h2 className="text-lg font-bold text-rose-900">Access Restricted</h2>
-        <p className="text-xs text-rose-700">{error}</p>
+      <div className="mx-auto max-w-lg mt-12 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-6 text-center space-y-3">
+        <ShieldAlert className="mx-auto h-10 w-10 text-rose-600 dark:text-rose-400" />
+        <h2 className="text-lg font-bold text-rose-900 dark:text-rose-200">Access Restricted</h2>
+        <p className="text-xs text-rose-700 dark:text-rose-300">{error}</p>
         <button
           onClick={() => router.push("/")}
           className="mt-2 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
@@ -87,20 +117,20 @@ export default function TeamPage() {
   const isObserver = currentUser?.role === "observer";
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 pb-12">
       {/* Team Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black tracking-tight text-gray-900">{team?.name} Team</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">{team?.name} Team</h1>
             {isObserver && (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+              <span className="rounded bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300">
                 Observer View (Read-Only)
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Weekly Measurables, Commitments (Rocks & To-Dos), and IDS Problems.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Weekly Measurables, Commitments (Rocks &amp; To-Dos), and IDS Problems.
           </p>
         </div>
 
@@ -125,34 +155,63 @@ export default function TeamPage() {
         </div>
       </div>
 
-      {/* 1. Scorecard Section */}
-      <section className="space-y-4">
-        <ScorecardSection
-          teamId={teamId}
-          isReadOnly={isObserver}
-          onIssueCreated={() => setIssuesRefreshKey((k) => k + 1)}
-        />
-      </section>
+      {/* Section Navigation Menu (Single-Row Accessible Tablist) */}
+      <div
+        role="tablist"
+        aria-label="Team Workspace Sections"
+        className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 gap-1"
+      >
+        {TABS.map((tab, idx) => {
+          const Icon = tab.icon;
+          const isSelected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[tab.id] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              aria-selected={isSelected}
+              tabIndex={isSelected ? 0 : -1}
+              onClick={() => handleSelectTab(tab.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={`flex-none inline-flex items-center gap-2 px-4 py-2.5 text-sm transition-colors whitespace-nowrap ${
+                isSelected
+                  ? "text-indigo-600 dark:text-indigo-400 font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-      {/* 2. Issues Section */}
-      <section className="space-y-4">
-        <IssuesSection
-          teamId={teamId}
-          isReadOnly={isObserver}
-          refreshKey={issuesRefreshKey}
-          onTodoCreated={() => setTodosRefreshKey((k) => k + 1)}
-        />
-      </section>
-
-      {/* 3. To-Dos Section */}
-      <section className="space-y-4">
-        <TodosSection teamId={teamId} isReadOnly={isObserver} refreshKey={todosRefreshKey} />
-      </section>
-
-      {/* 4. Rocks & Milestones Section */}
-      <section className="space-y-4">
-        <RocksSection teamId={teamId} />
-      </section>
+      {/* Active Tab Panel */}
+      <div role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={0} className="focus:outline-none">
+        {activeTab === "scorecard" && (
+          <ScorecardSection
+            teamId={teamId}
+            isReadOnly={isObserver}
+            onIssueCreated={() => setIssuesRefreshKey((k) => k + 1)}
+          />
+        )}
+        {activeTab === "issues" && (
+          <IssuesSection
+            teamId={teamId}
+            isReadOnly={isObserver}
+            refreshKey={issuesRefreshKey}
+            onTodoCreated={() => setTodosRefreshKey((k) => k + 1)}
+          />
+        )}
+        {activeTab === "todos" && (
+          <TodosSection teamId={teamId} isReadOnly={isObserver} refreshKey={todosRefreshKey} />
+        )}
+        {activeTab === "rocks" && <RocksSection teamId={teamId} />}
+      </div>
     </div>
   );
 }

@@ -44,7 +44,7 @@ export function useMeetingSync(teamId: string) {
 
     const connectWs = () => {
       if (disposed) return;
-      const wsUrl = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
+      const wsUrl = (process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000").trim();
       const userId = getCurrentUserId();
       socket = new WebSocket(`${wsUrl}/ws/meetings/${teamId}?user_id=${encodeURIComponent(userId)}`);
       wsRef.current = socket;

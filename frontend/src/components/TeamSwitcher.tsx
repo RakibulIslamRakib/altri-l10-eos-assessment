@@ -31,11 +31,11 @@ export function TeamSwitcher() {
 
   return (
     <div className="flex items-center gap-2">
-      <Users className="h-5 w-5 text-gray-500" />
+      <Users className="h-5 w-5 text-slate-500 dark:text-slate-400" />
       <select
         value={currentTeamId || ""}
         onChange={handleSelectTeam}
-        className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
       >
         <option value="" disabled>
           Select Team...

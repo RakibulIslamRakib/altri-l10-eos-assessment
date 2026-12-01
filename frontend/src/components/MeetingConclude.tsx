@@ -56,35 +56,35 @@ export function MeetingConclude({ meeting, teamId, currentUserId, isReadOnly = f
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-indigo-100 bg-white p-5 shadow-sm space-y-4">
+      <div className="rounded-xl border border-indigo-100 dark:border-indigo-900 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Meeting Conclusion & Rating</h2>
-          <p className="text-xs text-gray-500">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Meeting Conclusion &amp; Rating</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Recap new commitments, review attendee ratings, and bring the meeting to a close.
           </p>
         </div>
 
         {/* 1. New To-Dos Created During Meeting */}
-        <div className="space-y-2 border-t pt-3">
+        <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3">
           <div className="flex items-center gap-2">
-            <ListTodo className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-gray-800">
+            <ListTodo className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
               New To-Dos Created in this Meeting ({createdTodos.length})
             </h3>
           </div>
 
           {createdTodos.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-gray-200 p-4 text-center text-xs text-gray-400">
+            <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-700 p-4 text-center text-xs text-slate-400">
               No new To-Dos were created during this meeting.
             </div>
           ) : (
-            <div className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-gray-50/50">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
               {createdTodos.map((todo) => (
                 <div key={todo.id} className="flex items-center justify-between p-2.5 text-xs">
-                  <span className="font-semibold text-gray-900">{todo.title}</span>
-                  <div className="flex items-center gap-3 text-gray-500">
-                    <span>Owner: <strong className="text-gray-700">{todo.owner_name}</strong></span>
-                    <span>Due: <strong className="text-gray-700 font-mono">{todo.due_date}</strong></span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{todo.title}</span>
+                  <div className="flex items-center gap-3 text-slate-500 dark:text-slate-400">
+                    <span>Owner: <strong className="text-slate-700 dark:text-slate-200">{todo.owner_name}</strong></span>
+                    <span>Due: <strong className="text-slate-700 dark:text-slate-200 font-mono">{todo.due_date}</strong></span>
                   </div>
                 </div>
               ))}
@@ -94,13 +94,13 @@ export function MeetingConclude({ meeting, teamId, currentUserId, isReadOnly = f
 
         {/* 2. Rating Selector for Attendee */}
         {!isReadOnly && (
-          <div className="space-y-2 border-t pt-4">
+          <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-700">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Rate this meeting (1 to 10):
               </span>
               {myRating && (
-                <span className="text-xs font-semibold text-indigo-700">
+                <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                   Your current rating: <strong>{myRating} / 10</strong>
                 </span>
               )}
@@ -116,8 +116,8 @@ export function MeetingConclude({ meeting, teamId, currentUserId, isReadOnly = f
                     disabled={submittingRating}
                     className={`flex h-10 w-10 items-center justify-center rounded-lg border text-sm font-bold transition-all ${
                       isSelected
-                        ? "border-indigo-600 bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-300"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-indigo-400 hover:bg-indigo-50"
+                        ? "border-indigo-600 bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-300 dark:ring-indigo-700"
+                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60"
                     }`}
                   >
                     {num}
@@ -129,15 +129,15 @@ export function MeetingConclude({ meeting, teamId, currentUserId, isReadOnly = f
         )}
 
         {/* 3. Ratings Breakdown & Live Average */}
-        <div className="space-y-3 border-t pt-4">
+        <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Star className="h-5 w-5 text-amber-500 fill-amber-400" />
-              <span className="text-sm font-bold text-gray-800">Submitted Ratings:</span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Submitted Ratings:</span>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1 border border-amber-200">
-              <span className="text-xs text-amber-800 font-medium">Average Rating:</span>
-              <span className="text-base font-extrabold text-amber-900">
+            <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 px-3 py-1 border border-amber-200 dark:border-amber-800">
+              <span className="text-xs text-amber-800 dark:text-amber-300 font-medium">Average Rating:</span>
+              <span className="text-base font-extrabold text-amber-900 dark:text-amber-200">
                 {meeting.average_rating !== null ? meeting.average_rating : "Pending"}
               </span>
             </div>
@@ -147,10 +147,10 @@ export function MeetingConclude({ meeting, teamId, currentUserId, isReadOnly = f
             {meeting.ratings.map((r: any) => (
               <div
                 key={r.user_id}
-                className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs shadow-2xs"
+                className="flex items-center gap-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs shadow-sm"
               >
-                <span className="text-gray-600">{r.user_name}:</span>
-                <span className="font-extrabold text-indigo-700">{r.rating}/10</span>
+                <span className="text-slate-600 dark:text-slate-300">{r.user_name}:</span>
+                <span className="font-extrabold text-indigo-700 dark:text-indigo-300">{r.rating}/10</span>
               </div>
             ))}
           </div>

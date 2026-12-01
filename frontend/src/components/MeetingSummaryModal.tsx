@@ -12,18 +12,18 @@ export function MeetingSummaryModal({ summary, onClose }: MeetingSummaryModalPro
   if (!summary) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-5 animate-scale-in">
-        <div className="flex items-center justify-between border-b pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
-            <h2 className="text-xl font-black text-gray-900">Meeting Summary</h2>
-            <p className="text-xs text-gray-500">
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">Meeting Summary</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               The Level 10 meeting has concluded. Here is the final record.
             </p>
           </div>
-          <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-1.5 border border-amber-200">
+          <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 border border-amber-200 dark:border-amber-800">
             <Star className="h-4 w-4 text-amber-500 fill-amber-400" />
-            <span className="text-sm font-black text-amber-900">
+            <span className="text-sm font-black text-amber-900 dark:text-amber-200">
               {summary.rating !== null ? `${summary.rating} / 10` : "Unrated"}
             </span>
           </div>
@@ -31,18 +31,22 @@ export function MeetingSummaryModal({ summary, onClose }: MeetingSummaryModalPro
 
         <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
           {/* Reviewed Scorecard Week */}
-          <div className="rounded-lg border bg-gray-50 p-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
-              <Calendar className="h-4 w-4 text-indigo-600" />
+          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3 space-y-1">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+              <Calendar className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               <span>Scorecard Week Reviewed: {summary.scorecard_week}</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 text-xs">
               {Object.entries(summary.measurable_status || {}).map(([mId, stat]: [string, any]) => (
-                <div key={mId} className="flex items-center justify-between bg-white px-2 py-1 rounded border">
-                  <span className="font-mono font-medium text-gray-600">{mId}</span>
+                <div key={mId} className="flex items-center justify-between bg-white dark:bg-slate-900 px-2 py-1 rounded border border-slate-200 dark:border-slate-800">
+                  <span className="font-mono font-medium text-slate-600 dark:text-slate-300">{mId}</span>
                   <span
                     className={`font-bold uppercase text-[10px] ${
-                      stat === "on_track" ? "text-emerald-700" : stat === "off_track" ? "text-rose-700" : "text-amber-700"
+                      stat === "on_track"
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : stat === "off_track"
+                        ? "text-rose-700 dark:text-rose-400"
+                        : "text-amber-700 dark:text-amber-400"
                     }`}
                   >
                     {stat}

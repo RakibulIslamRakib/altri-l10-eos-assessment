@@ -155,10 +155,10 @@ export default function MeetingPage() {
       />
 
       {/* Dynamic Meeting Body according to Section */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm">
         {meeting.current_section === "scorecard" && (
           <div className="space-y-4">
-            <div className="rounded-md bg-indigo-50/50 p-2 text-xs text-indigo-900 border border-indigo-100 font-medium">
+            <div className="rounded-md bg-indigo-50/50 dark:bg-indigo-950/40 p-2.5 text-xs text-indigo-900 dark:text-indigo-200 border border-indigo-100 dark:border-indigo-900 font-medium">
               Agenda Step 1: Review last closed week&apos;s scores. Off-track numbers should be flagged as Issues.
             </div>
             <ScorecardSection
@@ -171,7 +171,7 @@ export default function MeetingPage() {
 
         {meeting.current_section === "ids" && (
           <div className="space-y-4">
-            <div className="rounded-md bg-indigo-50/50 p-2 text-xs text-indigo-900 border border-indigo-100 font-medium">
+            <div className="rounded-md bg-indigo-50/50 dark:bg-indigo-950/40 p-2.5 text-xs text-indigo-900 dark:text-indigo-200 border border-indigo-100 dark:border-indigo-900 font-medium">
               Agenda Step 2: Work the issues list in priority order. Solve issues with a resolution note and assign follow-up 7-day To-Dos.
             </div>
             <IssuesSection teamId={teamId} isReadOnly={isObserver} refreshKey={issuesRefreshKey} />
