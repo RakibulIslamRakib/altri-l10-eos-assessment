@@ -70,6 +70,13 @@ test("Two browsers in the same Level 10 meeting: facilitator advances agenda and
   await expect(pageA.getByText("Dana Diaz:")).toBeVisible({ timeout: 5000 });
   await expect(pageA.getByText("9/10")).toBeVisible();
 
+  // 11. Facilitator ends the meeting and both browsers see the Meeting Summary
+  const endBtn = pageA.getByRole("button", { name: /End Meeting/i });
+  await expect(endBtn).toBeVisible();
+  await endBtn.click();
+  await expect(pageA.getByRole("heading", { name: /Meeting Summary/i })).toBeVisible({ timeout: 5000 });
+  await expect(pageB.getByRole("heading", { name: /Meeting Summary/i })).toBeVisible({ timeout: 5000 });
+
   // Clean up contexts
   await contextA.close();
   await contextB.close();
