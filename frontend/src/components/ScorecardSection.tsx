@@ -80,7 +80,7 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
     return <div className="p-4 text-sm text-red-500">Failed to load scorecard</div>;
   }
 
-  const { weeks, current_week, measurables } = data;
+  const { weeks, current_week, last_closed_week, measurables } = data;
 
   const renderStatusIcon = (status: string) => {
     if (status === "on_track") return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />;
@@ -89,11 +89,13 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
   };
 
   const formatGoal = (goal: any, unit: string) => {
-    const u = unit === "count" ? "" : unit === "percent" ? "%" : "$";
-    if (goal.type === "at_least") return `≥ ${goal.value}${u}`;
-    if (goal.type === "at_most") return `≤ ${goal.value}${u}`;
-    if (goal.type === "between") return `${goal.min}-${goal.max}${u}`;
-    if (goal.type === "exactly") return `= ${goal.value}${u}`;
+    const u = unit === "count" ? "" : unit === "percent" || unit === "%" ? "%" : ` ${unit}`;
+    const prefix = unit === "$k" ? "$" : "";
+    const suffix = unit === "$k" ? "k" : u;
+    if (goal.type === "at_least") return `≥ ${prefix}${goal.value}${suffix}`;
+    if (goal.type === "at_most") return `≤ ${prefix}${goal.value}${suffix}`;
+    if (goal.type === "between") return `${prefix}${goal.min}-${goal.max}${suffix}`;
+    if (goal.type === "exactly") return `= ${prefix}${goal.value}${suffix}`;
     return "";
   };
 
@@ -124,12 +126,21 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
               {weeks.map((w: string) => (
                 <th
                   key={w}
-                  className={`px-2 py-2.5 text-center min-w-[75px] ${
-                    w === current_week ? "bg-indigo-50/70 text-indigo-900 font-bold" : ""
+                  className={`px-2 py-2.5 text-center min-w-[78px] ${
+                    w === current_week
+                      ? "bg-indigo-50/70 text-indigo-900 font-bold"
+                      : w === last_closed_week
+                      ? "bg-amber-50/70 text-amber-900 font-bold"
+                      : ""
                   }`}
                 >
                   <div>{w.slice(5)}</div>
-                  {w === current_week && <div className="text-[9px] uppercase tracking-wider font-extrabold text-indigo-600">Current</div>}
+                  {w === current_week && (
+                    <div className="text-[9px] uppercase tracking-wider font-extrabold text-indigo-600">Current</div>
+                  )}
+                  {w === last_closed_week && (
+                    <div className="text-[9px] uppercase tracking-wider font-extrabold text-amber-700">Last Closed</div>
+                  )}
                 </th>
               ))}
             </tr>
@@ -198,7 +209,7 @@ export function ScorecardSection({ teamId, isReadOnly = false, onIssueCreated }:
                                 handleMakeIssue(m.id, w);
                               }}
                               title="Make it an Issue"
-                              className="mt-0.5 hidden group-hover:inline-flex items-center gap-0.5 text-[9px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-1 rounded shadow-xs"
+                              className="mt-1 inline-flex items-center gap-0.5 text-[9px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded shadow-2xs"
                             >
                               <PlusCircle className="h-2.5 w-2.5" /> Issue
                             </button>

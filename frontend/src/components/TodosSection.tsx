@@ -7,9 +7,10 @@ import { CheckSquare, Square, AlertTriangle, CheckCircle2, XCircle } from "lucid
 interface TodosSectionProps {
   teamId: string;
   isReadOnly?: boolean;
+  refreshKey?: number;
 }
 
-export function TodosSection({ teamId, isReadOnly = false }: TodosSectionProps) {
+export function TodosSection({ teamId, isReadOnly = false, refreshKey = 0 }: TodosSectionProps) {
   const [todos, setTodos] = useState<any[]>([]);
   const [rateInfo, setRateInfo] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -32,7 +33,7 @@ export function TodosSection({ teamId, isReadOnly = false }: TodosSectionProps) 
     loadTodos();
     window.addEventListener("altri_user_changed", loadTodos);
     return () => window.removeEventListener("altri_user_changed", loadTodos);
-  }, [teamId]);
+  }, [teamId, refreshKey]);
 
   const handleToggle = async (todoId: string) => {
     if (isReadOnly) return;
@@ -145,8 +146,12 @@ export function TodosSection({ teamId, isReadOnly = false }: TodosSectionProps) 
                     </td>
                     <td className="px-3 py-2.5 text-gray-600">{todo.owner_name}</td>
                     <td className="px-3 py-2.5 font-mono text-[11px] text-gray-700">{todo.due_date}</td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-gray-500">
-                      {todo.source_issue_id ? `#${todo.source_issue_id}` : "-"}
+                    <td className="px-3 py-2.5 text-[11px] text-gray-500">
+                      {todo.source_issue_title
+                        ? todo.source_issue_title
+                        : todo.source_issue_id
+                        ? `#${todo.source_issue_id}`
+                        : "-"}
                     </td>
                     <td className="px-3 py-2.5 text-[11px] text-gray-400">
                       {todo.done_at ? new Date(todo.done_at).toLocaleDateString() : "-"}

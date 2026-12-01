@@ -19,6 +19,8 @@ export default function TeamPage() {
   const [activeMeeting, setActiveMeeting] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [issuesRefreshKey, setIssuesRefreshKey] = useState(0);
+  const [todosRefreshKey, setTodosRefreshKey] = useState(0);
 
   const loadPageData = async () => {
     setLoading(true);
@@ -125,17 +127,26 @@ export default function TeamPage() {
 
       {/* 1. Scorecard Section */}
       <section className="space-y-4">
-        <ScorecardSection teamId={teamId} isReadOnly={isObserver} onIssueCreated={loadPageData} />
+        <ScorecardSection
+          teamId={teamId}
+          isReadOnly={isObserver}
+          onIssueCreated={() => setIssuesRefreshKey((k) => k + 1)}
+        />
       </section>
 
       {/* 2. Issues Section */}
       <section className="space-y-4">
-        <IssuesSection teamId={teamId} isReadOnly={isObserver} onTodoCreated={loadPageData} />
+        <IssuesSection
+          teamId={teamId}
+          isReadOnly={isObserver}
+          refreshKey={issuesRefreshKey}
+          onTodoCreated={() => setTodosRefreshKey((k) => k + 1)}
+        />
       </section>
 
       {/* 3. To-Dos Section */}
       <section className="space-y-4">
-        <TodosSection teamId={teamId} isReadOnly={isObserver} />
+        <TodosSection teamId={teamId} isReadOnly={isObserver} refreshKey={todosRefreshKey} />
       </section>
 
       {/* 4. Rocks & Milestones Section */}

@@ -25,8 +25,8 @@ def generate_rules_report(db: Session | None = None) -> dict:
         close_session = True
 
     try:
-        now_str = settings.APP_NOW
         app_now_dt = TimeProvider.now_utc()
+        now_str = app_now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
         today_chi = TimeProvider.today_company()
         current_week_str = TimeProvider.get_current_week_start().isoformat()
         weeks_13 = TimeProvider.get_rolling_13_weeks()

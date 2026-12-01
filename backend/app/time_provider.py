@@ -40,6 +40,12 @@ class TimeProvider:
         return cls.get_current_week_start() - timedelta(weeks=1)
 
     @classmethod
+    def get_current_quarter(cls) -> str:
+        today = cls.today_company()
+        q = (today.month - 1) // 3 + 1
+        return f"{today.year}-Q{q}"
+
+    @classmethod
     def get_week_cutoff_utc(cls, week_start_str: str) -> datetime:
         w_mon = date.fromisoformat(week_start_str)
         w_sun = w_mon + timedelta(days=6)

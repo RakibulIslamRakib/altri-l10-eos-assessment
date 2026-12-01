@@ -86,3 +86,12 @@ To guarantee past meeting summaries remain permanently frozen even if scores, is
    );
    ```
    Subsequent summary queries fetch exclusively from `meeting_summaries`, ensuring historical audit accuracy regardless of upstream entity modifications.
+
+---
+
+## 6. Bonus: Scaling to 1,000 Companies
+To evolve this single-company deployment to 1,000+ concurrent companies:
+1. **Tenant Isolation**: Add `company_id` to all top-level queries and enforce PostgreSQL Row-Level Security (RLS) policies or mandatory `company_id` scoping in FastAPI dependencies.
+2. **Composite Indexing**: Prefix hot indexes (`(company_id, team_id, ...)`), especially on `scores(measurable_id, week_start)` and `issues(team_id, solved_at)`.
+3. **Horizontal WebSocket Fan-Out**: Replace the in-memory `ConnectionManager` dict with **Redis Pub/Sub** (`meeting:{team_id}` channels) so multiple FastAPI worker replicas broadcast meeting state transitions seamlessly across all connected pods.
+4. **Connection Pooling**: Place **PgBouncer** in transaction-pooling mode in front of PostgreSQL to handle thousands of short-lived API requests.

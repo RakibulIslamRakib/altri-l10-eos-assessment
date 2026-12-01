@@ -4,6 +4,7 @@ from datetime import datetime, date
 from pathlib import Path
 from sqlalchemy.orm import Session
 from ..database import SessionLocal, engine, Base
+from ..time_provider import TimeProvider
 from ..models import (
     Company, Team, User, TeamMembership,
     Measurable, Score, Rock, Milestone,
@@ -106,7 +107,7 @@ def seed_database(db: Session | None = None, verbose: bool = True):
                     measurable_id=sc["measurable_id"],
                     week_start=w_date,
                     value=float(sc["value"]),
-                    updated_at=datetime.utcnow()
+                    updated_at=TimeProvider.now_utc().replace(tzinfo=None)
                 )
                 db.add(score_obj)
             else:

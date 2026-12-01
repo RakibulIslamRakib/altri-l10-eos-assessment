@@ -1,6 +1,15 @@
-from pydantic import BaseModel, ConfigDict
-from datetime import datetime, date
-from typing import Optional, Any
+from pydantic import BaseModel, ConfigDict, PlainSerializer
+from datetime import datetime, date, timezone
+from typing import Optional, Any, Annotated
+
+def serialize_utc_dt(dt: datetime) -> str:
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
+    return dt.isoformat().replace("+00:00", "Z")
+
+UTCDateTime = Annotated[datetime, PlainSerializer(serialize_utc_dt, return_type=str)]
 
 # User
 class UserBase(BaseModel):
@@ -76,10 +85,11 @@ class IssueResponse(BaseModel):
     owner_id: str
     owner_name: str
     priority: Optional[int] = None
-    created_at: datetime
-    solved_at: Optional[datetime] = None
+    created_at: UTCDateTime
+    solved_at: Optional[UTCDateTime] = None
     resolution_note: Optional[str] = None
     measurable_id: Optional[str] = None
+    measurable_name: Optional[str] = None
     week_start: Optional[date] = None
 
     model_config = ConfigDict(from_attributes=True)
@@ -97,9 +107,10 @@ class TodoResponse(BaseModel):
     owner_id: str
     owner_name: str
     due_date: date
-    done_at: Optional[datetime] = None
+    done_at: Optional[UTCDateTime] = None
     source_issue_id: Optional[str] = None
-    created_at: datetime
+    source_issue_title: Optional[str] = None
+    created_at: UTCDateTime
     is_overdue: bool = False
 
     model_config = ConfigDict(from_attributes=True)
@@ -155,8 +166,8 @@ class MeetingStateResponse(BaseModel):
     facilitator_id: str
     facilitator_name: str
     current_section: str # scorecard, ids, conclude, ended
-    started_at: datetime
-    section_started_at: Optional[datetime] = None
+    started_at: UTCDateTime
+    section_started_at: Optional[UTCDateTime] = None
     elapsed_seconds: int
     section_allocated_seconds: int
     is_overrun: bool

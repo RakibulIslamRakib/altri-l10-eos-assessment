@@ -145,6 +145,7 @@ def make_it_an_issue(
             solved_at=existing.solved_at,
             resolution_note=existing.resolution_note,
             measurable_id=existing.measurable_id,
+            measurable_name=m.name,
             week_start=existing.week_start
         )
 
@@ -194,6 +195,7 @@ def make_it_an_issue(
             solved_at=new_issue.solved_at,
             resolution_note=new_issue.resolution_note,
             measurable_id=new_issue.measurable_id,
+            measurable_name=m.name,
             week_start=new_issue.week_start
         )
     except IntegrityError:
@@ -217,6 +219,7 @@ def make_it_an_issue(
                 solved_at=existing.solved_at,
                 resolution_note=existing.resolution_note,
                 measurable_id=existing.measurable_id,
+                measurable_name=m.name,
                 week_start=existing.week_start
             )
         raise HTTPException(status_code=500, detail="Database concurrency error")

@@ -16,8 +16,8 @@ def get_team_rocks(
     db: Session = Depends(get_db)
 ):
     today_chi = TimeProvider.today_company()
-    # Current quarter: Q4 2026 for Nov 2026
-    rocks = db.query(Rock).filter_by(team_id=team_id).order_by(Rock.id).all()
+    current_quarter = TimeProvider.get_current_quarter()
+    rocks = db.query(Rock).filter_by(team_id=team_id, quarter=current_quarter).order_by(Rock.id).all()
     users = {u.id: u.name for u in db.query(User).all()}
 
     res = []

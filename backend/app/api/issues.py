@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import uuid
 from ..database import get_db
-from ..models import Team, Issue, Todo, User, TeamMembership
+from ..models import Team, Issue, Todo, User, TeamMembership, Measurable
 from ..schemas import (
     IssueCreate, IssuePriorityUpdate, IssueSolveRequest, IssueResponse, TodoCreate, TodoResponse
 )
@@ -40,6 +40,7 @@ def list_issues(
     solved.sort(key=lambda x: x.solved_at, reverse=True)
 
     users = {u.id: u.name for u in db.query(User).all()}
+    measurables = {m.id: m.name for m in db.query(Measurable).filter_by(team_id=team_id).all()}
 
     def to_res(iss: Issue) -> IssueResponse:
         return IssueResponse(
@@ -53,6 +54,7 @@ def list_issues(
             solved_at=iss.solved_at,
             resolution_note=iss.resolution_note,
             measurable_id=iss.measurable_id,
+            measurable_name=measurables.get(iss.measurable_id) if iss.measurable_id else None,
             week_start=iss.week_start
         )
 

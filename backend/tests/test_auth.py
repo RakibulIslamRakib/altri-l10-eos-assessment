@@ -60,3 +60,49 @@ def test_observer_can_read_own_team(client: TestClient):
     res = client.get("/api/teams/team_lead/scorecard", headers={"X-User-Id": "u5"})
     assert res.status_code == 200
     assert "measurables" in res.json()
+
+def test_meeting_summary_requires_team_access(client: TestClient):
+    # mt1 belongs to team_lead; u6 is only in team_sales
+    res = client.get("/api/meetings/mt1/summary", headers={"X-User-Id": "u6"})
+    assert res.status_code == 403
+
+    # u5 is observer in team_lead and CAN read mt1 summary
+    res_ok = client.get("/api/meetings/mt1/summary", headers={"X-User-Id": "u5"})
+    assert res_ok.status_code == 200
+
+def test_observer_cannot_start_meeting(client: TestClient):
+    res = client.post("/api/teams/team_lead/meetings/start", headers={"X-User-Id": "u5"})
+    assert res.status_code == 403
+
+def test_db_constraints_reject_invalid_data(db_session):
+    from sqlalchemy.exc import IntegrityError
+    from app.models import Issue, MeetingRating, User
+    from datetime import datetime
+
+    # 1. Invalid issue priority
+    bad_issue = Issue(
+        id="i_bad_prio",
+        team_id="team_lead",
+        title="Bad prio",
+        owner_id="u2",
+        priority=99,
+        created_at=datetime(2026, 11, 11, 15, 0, 0)
+    )
+    db_session.add(bad_issue)
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+    db_session.rollback()
+
+    # 2. Invalid meeting rating (>10)
+    bad_rating = MeetingRating(meeting_id="mt1", user_id="u5", rating=11)
+    db_session.add(bad_rating)
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+    db_session.rollback()
+
+    # 3. Invalid user role
+    bad_user = User(id="u_bad", name="Bad", email="bad@acme.test", role="superuser")
+    db_session.add(bad_user)
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+    db_session.rollback()

@@ -9,19 +9,27 @@ import { ScorecardSection } from "@/components/ScorecardSection";
 import { IssuesSection } from "@/components/IssuesSection";
 import { MeetingConclude } from "@/components/MeetingConclude";
 import { MeetingSummaryModal } from "@/components/MeetingSummaryModal";
-import { ArrowLeft, Play, AlertCircle } from "lucide-react";
+import { ArrowLeft, Play, ShieldAlert } from "lucide-react";
 
 export default function MeetingPage() {
   const params = useParams();
   const router = useRouter();
   const teamId = params?.teamId as string;
 
-  const currentUserId = getCurrentUserId();
-  const { meeting, summary, loading, displaySeconds, refresh, setSummary } = useMeetingSync(teamId);
+  const [currentUserId, setCurrentUserId] = useState<string>("u1");
+  const { meeting, summary, loading, error, displaySeconds, refresh, setSummary } = useMeetingSync(teamId);
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [issuesRefreshKey, setIssuesRefreshKey] = useState(0);
+
+  const loadUser = () => {
+    setCurrentUserId(getCurrentUserId());
+    api.getMe().then((res) => setCurrentUser(res.user)).catch(console.error);
+  };
 
   useEffect(() => {
-    api.getMe().then((res) => setCurrentUser(res.user)).catch(console.error);
+    loadUser();
+    window.addEventListener("altri_user_changed", loadUser);
+    return () => window.removeEventListener("altri_user_changed", loadUser);
   }, []);
 
   const handleAdvance = async (nextSection: string) => {
@@ -56,6 +64,22 @@ export default function MeetingPage() {
     return (
       <div className="flex h-64 items-center justify-center">
         <div className="text-sm font-medium text-gray-500">Connecting to meeting room...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-lg mt-12 rounded-xl border border-rose-200 bg-rose-50 p-6 text-center space-y-3">
+        <ShieldAlert className="mx-auto h-10 w-10 text-rose-600" />
+        <h2 className="text-lg font-bold text-rose-900">Access Restricted</h2>
+        <p className="text-xs text-rose-700">{error}</p>
+        <button
+          onClick={() => router.push("/")}
+          className="mt-2 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+        >
+          Return to My Teams
+        </button>
       </div>
     );
   }
@@ -105,7 +129,7 @@ export default function MeetingPage() {
     );
   }
 
-  const isFacilitator = meeting.facilitator_id === currentUserId || currentUser?.role === "admin";
+  const isFacilitator = meeting.facilitator_id === currentUserId;
   const isObserver = currentUser?.role === "observer";
 
   return (
@@ -135,9 +159,13 @@ export default function MeetingPage() {
         {meeting.current_section === "scorecard" && (
           <div className="space-y-4">
             <div className="rounded-md bg-indigo-50/50 p-2 text-xs text-indigo-900 border border-indigo-100 font-medium">
-              Agenda Step 1: Review last closed week's scores. Off-track numbers should be flagged as Issues.
+              Agenda Step 1: Review last closed week&apos;s scores. Off-track numbers should be flagged as Issues.
             </div>
-            <ScorecardSection teamId={teamId} isReadOnly={isObserver} />
+            <ScorecardSection
+              teamId={teamId}
+              isReadOnly={isObserver}
+              onIssueCreated={() => setIssuesRefreshKey((k) => k + 1)}
+            />
           </div>
         )}
 
@@ -146,7 +174,7 @@ export default function MeetingPage() {
             <div className="rounded-md bg-indigo-50/50 p-2 text-xs text-indigo-900 border border-indigo-100 font-medium">
               Agenda Step 2: Work the issues list in priority order. Solve issues with a resolution note and assign follow-up 7-day To-Dos.
             </div>
-            <IssuesSection teamId={teamId} isReadOnly={isObserver} />
+            <IssuesSection teamId={teamId} isReadOnly={isObserver} refreshKey={issuesRefreshKey} />
           </div>
         )}
 

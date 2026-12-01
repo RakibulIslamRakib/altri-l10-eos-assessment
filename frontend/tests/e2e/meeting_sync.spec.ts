@@ -25,15 +25,21 @@ test("Two browsers in the same Level 10 meeting: facilitator advances agenda and
 
   // 3. Facilitator navigates to meetings page for team_lead
   await pageA.goto("/meetings/team_lead");
-  
-  // If no active meeting, start one
+
+  // Wait for page to finish loading (either active meeting or Start button)
   const startButton = pageA.getByRole("button", { name: /Start Level 10 Meeting/i });
-  if (await startButton.isVisible({ timeout: 2000 }).catch(() => false)) {
+  const scorecardTab = pageA.getByText("1. Scorecard");
+  await Promise.race([
+    startButton.waitFor({ state: "visible", timeout: 5000 }).catch(() => {}),
+    scorecardTab.waitFor({ state: "visible", timeout: 5000 }).catch(() => {}),
+  ]);
+
+  if (await startButton.isVisible()) {
     await startButton.click();
   }
 
   // Verify Browser A is in Scorecard section
-  await expect(pageA.getByText("1. Scorecard")).toBeVisible();
+  await expect(scorecardTab).toBeVisible();
 
   // 4. Attendee navigates to the same meeting in Browser B
   await pageB.goto("/meetings/team_lead");

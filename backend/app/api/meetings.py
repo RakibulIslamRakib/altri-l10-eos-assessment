@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
+from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, Query, status
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -156,11 +156,18 @@ async def advance_meeting(
     if not meeting or meeting.ended_at:
         raise HTTPException(status_code=404, detail="Active meeting not found")
 
-    if meeting.facilitator_id != user.id and user.role != "admin":
+    if meeting.facilitator_id != user.id:
         raise HTTPException(status_code=403, detail="Only the facilitator can advance the meeting")
 
-    if body.next_section not in ["ids", "conclude"]:
-        raise HTTPException(status_code=400, detail="Invalid next section")
+    valid_transitions = {
+        "scorecard": "ids",
+        "ids": "conclude",
+    }
+    if valid_transitions.get(meeting.current_section) != body.next_section:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid transition from '{meeting.current_section}' to '{body.next_section}'"
+        )
 
     now_utc = TimeProvider.now_utc().replace(tzinfo=None)
     meeting.current_section = body.next_section
@@ -222,7 +229,7 @@ async def end_meeting(
     if not meeting or meeting.ended_at:
         raise HTTPException(status_code=404, detail="Active meeting not found")
 
-    if meeting.facilitator_id != user.id and user.role != "admin":
+    if meeting.facilitator_id != user.id:
         raise HTTPException(status_code=403, detail="Only the facilitator can end the meeting")
 
     now_utc = TimeProvider.now_utc().replace(tzinfo=None)
@@ -231,18 +238,14 @@ async def end_meeting(
     db.commit()
     db.refresh(meeting)
 
-    summary = get_meeting_summary(meeting.id, db)
+    summary = _build_meeting_summary(meeting, db)
     await ws_manager.broadcast(team_id, {
         "type": "meeting_ended",
         "data": summary.model_dump(mode="json")
     })
     return summary
 
-@router.get("/api/meetings/{meeting_id}/summary", response_model=MeetingSummaryResponse)
-def get_meeting_summary(meeting_id: str, db: Session = Depends(get_db)):
-    meeting = db.query(Meeting).filter_by(id=meeting_id).first()
-    if not meeting or not meeting.ended_at:
-        raise HTTPException(status_code=404, detail="Ended meeting not found")
+def _build_meeting_summary(meeting: Meeting, db: Session) -> MeetingSummaryResponse:
 
     m_start_utc = meeting.started_at.replace(tzinfo=ZoneInfo("UTC"))
     m_start_chi = m_start_utc.astimezone(CHICAGO_TZ)
@@ -295,8 +298,39 @@ def get_meeting_summary(meeting_id: str, db: Session = Depends(get_db)):
         rating=avg_rating
     )
 
+@router.get("/api/meetings/{meeting_id}/summary", response_model=MeetingSummaryResponse)
+def get_meeting_summary(
+    meeting_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    meeting = db.query(Meeting).filter_by(id=meeting_id).first()
+    if not meeting or not meeting.ended_at:
+        raise HTTPException(status_code=404, detail="Ended meeting not found")
+    require_team_access(team_id=meeting.team_id, user=user, db=db)
+    return _build_meeting_summary(meeting, db)
+
 @router.websocket("/ws/meetings/{team_id}")
-async def meeting_websocket_endpoint(websocket: WebSocket, team_id: str):
+async def meeting_websocket_endpoint(
+    websocket: WebSocket,
+    team_id: str,
+    user_id: str | None = Query(default=None),
+):
+    if user_id:
+        db = SessionLocal()
+        try:
+            user = db.query(User).filter_by(id=user_id).first()
+            if not user:
+                await websocket.close(code=1008)
+                return
+            try:
+                require_team_access(team_id=team_id, user=user, db=db)
+            except HTTPException:
+                await websocket.close(code=1008)
+                return
+        finally:
+            db.close()
+
     await ws_manager.connect(team_id, websocket)
     try:
         while True:

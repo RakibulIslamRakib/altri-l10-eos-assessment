@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, date, timedelta
 from ..database import get_db
-from ..models import Team, Todo, User
+from ..models import Team, Todo, User, Issue
 from ..schemas import TodoResponse, TodoCompletionRateResponse
 from ..time_provider import TimeProvider
 from ..domain.rules import is_todo_overdue, compute_todo_completion_for_week
@@ -21,6 +21,7 @@ def list_todos(
     todos = db.query(Todo).filter_by(team_id=team_id).order_by(Todo.due_date.asc(), Todo.created_at.asc()).all()
 
     users = {u.id: u.name for u in db.query(User).all()}
+    issues_map = {i.id: i.title for i in db.query(Issue).filter_by(team_id=team_id).all()}
 
     todo_responses = []
     for t in todos:
@@ -34,6 +35,7 @@ def list_todos(
             due_date=t.due_date,
             done_at=t.done_at,
             source_issue_id=t.source_issue_id,
+            source_issue_title=issues_map.get(t.source_issue_id) if t.source_issue_id else None,
             created_at=t.created_at,
             is_overdue=is_od
         ))

@@ -10,7 +10,8 @@ from .api import auth, teams, scorecards, issues, todos, rocks, meetings
 async def lifespan(app: FastAPI):
     try:
         from .database import engine, Base
-        Base.metadata.create_all(bind=engine)
+        if engine.dialect.name == "sqlite":
+            Base.metadata.create_all(bind=engine)
     except Exception as e:
         print(f"Lifespan DB setup warning: {e}")
     yield

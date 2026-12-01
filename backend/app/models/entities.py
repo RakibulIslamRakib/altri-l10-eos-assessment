@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, String, Integer, Float, Boolean, Date, DateTime, Text, JSON, ForeignKey, Index
+    Column, String, Integer, Float, Boolean, Date, DateTime, Text, JSON, ForeignKey, Index, CheckConstraint
 )
 from sqlalchemy.orm import relationship
 from ..database import Base
@@ -34,6 +34,10 @@ class User(Base):
     role = Column(String(50), nullable=False) # admin, team_member, observer
 
     memberships = relationship("TeamMembership", back_populates="user", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        CheckConstraint("role IN ('admin', 'team_member', 'observer')", name="ck_users_role"),
+    )
 
 class TeamMembership(Base):
     __tablename__ = "team_memberships"
@@ -88,6 +92,10 @@ class Rock(Base):
     owner = relationship("User")
     milestones = relationship("Milestone", back_populates="rock", cascade="all, delete-orphan")
 
+    __table_args__ = (
+        CheckConstraint("status IN ('on_track', 'off_track', 'complete')", name="ck_rocks_status"),
+    )
+
 class Milestone(Base):
     __tablename__ = "milestones"
     id = Column(String(50), primary_key=True)
@@ -117,6 +125,11 @@ class Issue(Base):
     todos = relationship("Todo", back_populates="source_issue")
 
     __table_args__ = (
+        CheckConstraint("priority IS NULL OR (priority >= 1 AND priority <= 5)", name="ck_issues_priority"),
+        CheckConstraint(
+            "solved_at IS NULL OR (resolution_note IS NOT NULL AND length(trim(resolution_note)) > 0)",
+            name="ck_issues_resolution_note"
+        ),
         # Partial unique index: only 1 unsolved issue per (measurable_id, week_start)
         Index(
             "idx_unsolved_measurable_issue",
@@ -158,6 +171,20 @@ class Meeting(Base):
     attendees = relationship("MeetingAttendee", back_populates="meeting", cascade="all, delete-orphan")
     ratings = relationship("MeetingRating", back_populates="meeting", cascade="all, delete-orphan")
 
+    __table_args__ = (
+        CheckConstraint(
+            "current_section IN ('scorecard', 'ids', 'conclude', 'ended')",
+            name="ck_meetings_section"
+        ),
+        Index(
+            "idx_one_active_meeting_per_team",
+            "team_id",
+            unique=True,
+            postgresql_where=(ended_at.is_(None)),
+            sqlite_where=(ended_at.is_(None))
+        ),
+    )
+
 class MeetingAttendee(Base):
     __tablename__ = "meeting_attendees"
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -182,5 +209,6 @@ class MeetingRating(Base):
     user = relationship("User")
 
     __table_args__ = (
+        CheckConstraint("rating >= 1 AND rating <= 10", name="ck_meeting_ratings_rating"),
         Index("idx_meeting_rating_user", "meeting_id", "user_id", unique=True),
     )

@@ -36,7 +36,8 @@ def upgrade() -> None:
         sa.Column('id', sa.String(50), primary_key=True),
         sa.Column('name', sa.String(255), nullable=False),
         sa.Column('email', sa.String(255), unique=True, nullable=False),
-        sa.Column('role', sa.String(50), nullable=False)
+        sa.Column('role', sa.String(50), nullable=False),
+        sa.CheckConstraint("role IN ('admin', 'team_member', 'observer')", name='ck_users_role')
     )
 
     # 4. team_memberships
@@ -78,7 +79,8 @@ def upgrade() -> None:
         sa.Column('title', sa.String(255), nullable=False),
         sa.Column('owner_id', sa.String(50), sa.ForeignKey('users.id'), nullable=False),
         sa.Column('quarter', sa.String(20), nullable=False),
-        sa.Column('status', sa.String(50), nullable=False, server_default='on_track')
+        sa.Column('status', sa.String(50), nullable=False, server_default='on_track'),
+        sa.CheckConstraint("status IN ('on_track', 'off_track', 'complete')", name='ck_rocks_status')
     )
 
     # 8. milestones
@@ -103,7 +105,9 @@ def upgrade() -> None:
         sa.Column('solved_at', sa.DateTime, nullable=True),
         sa.Column('resolution_note', sa.Text, nullable=True),
         sa.Column('measurable_id', sa.String(50), sa.ForeignKey('measurables.id'), nullable=True),
-        sa.Column('week_start', sa.Date, nullable=True)
+        sa.Column('week_start', sa.Date, nullable=True),
+        sa.CheckConstraint("priority IS NULL OR (priority >= 1 AND priority <= 5)", name='ck_issues_priority'),
+        sa.CheckConstraint("solved_at IS NULL OR (resolution_note IS NOT NULL AND length(trim(resolution_note)) > 0)", name='ck_issues_resolution_note')
     )
     # Unique partial index: strictly 1 unsolved issue per (measurable_id, week_start)
     op.create_index(
@@ -136,7 +140,15 @@ def upgrade() -> None:
         sa.Column('current_section', sa.String(50), nullable=False, server_default='scorecard'),
         sa.Column('started_at', sa.DateTime, nullable=False),
         sa.Column('section_started_at', sa.DateTime, nullable=True),
-        sa.Column('ended_at', sa.DateTime, nullable=True)
+        sa.Column('ended_at', sa.DateTime, nullable=True),
+        sa.CheckConstraint("current_section IN ('scorecard', 'ids', 'conclude', 'ended')", name='ck_meetings_section')
+    )
+    op.create_index(
+        'idx_one_active_meeting_per_team',
+        'meetings',
+        ['team_id'],
+        unique=True,
+        postgresql_where=sa.text('ended_at IS NULL')
     )
 
     # 12. meeting_attendees
@@ -154,7 +166,8 @@ def upgrade() -> None:
         sa.Column('id', sa.Integer, primary_key=True, autoincrement=True),
         sa.Column('meeting_id', sa.String(50), sa.ForeignKey('meetings.id'), nullable=False),
         sa.Column('user_id', sa.String(50), sa.ForeignKey('users.id'), nullable=False),
-        sa.Column('rating', sa.Integer, nullable=False)
+        sa.Column('rating', sa.Integer, nullable=False),
+        sa.CheckConstraint("rating >= 1 AND rating <= 10", name='ck_meeting_ratings_rating')
     )
     op.create_index('idx_meeting_rating_user', 'meeting_ratings', ['meeting_id', 'user_id'], unique=True)
 

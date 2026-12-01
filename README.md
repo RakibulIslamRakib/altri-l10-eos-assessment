@@ -36,25 +36,29 @@ The output matches the required format in the brief and is committed in the repo
 
 ## 🧪 Automated Testing Suite
 
-All tests run unattended via one command and validate business rules, RBAC security, and concurrency guarantees:
+All tests run unattended via one command and validate business rules, RBAC security, DB constraints, and concurrency guarantees:
 
 ```bash
-# Run all backend unit, rule, auth, and concurrency tests
-cd backend
-pytest
+# Linux / macOS
+./run_tests.sh
+
+# Windows PowerShell
+.\run_tests.ps1
 ```
 
-### Test Coverage Highlights
-1. **Rule Tests (`test_rules.py`)**: 11 unit tests covering every rule in Section 2.6 with exact boundary conditions (`at_least`, `at_most`, `between`, `exactly`, missing scores, half-up rounding, 90% To-Do completion benchmark, overdue detection, Rock progress, and Issue sorting).
-2. **Security & RBAC Tests (`test_auth.py`)**: Validates that Team Members cannot read foreign team data (HTTP 403 Forbidden), Observers are strictly restricted to read-only actions (HTTP 403 Forbidden), and Admins have global multi-team privileges.
-3. **Concurrency Stress Tests (`test_concurrency.py`)**: Spawns 15 parallel worker threads executing concurrent *"Make it an Issue"* requests for the same off-track measurable and week. Asserts exactly 1 issue is created in PostgreSQL and all workers receive HTTP 200 with the identical issue ID.
-4. **End-to-End Multi-Browser Test (`frontend/tests/e2e/meeting_sync.spec.ts`)**: Runs two isolated browser contexts in Playwright where the facilitator advances the meeting agenda (Scorecard $\rightarrow$ IDS $\rightarrow$ Conclude) and the second attendee browser reflects the section change, timer sync, and live ratings in real time.
-
+Or run individual suites directly:
 ```bash
-# Run Playwright E2E tests
-cd frontend
-npm run test:e2e
+# Backend unit, rule, auth, DB-constraint, and concurrency tests
+cd backend && pytest
+
+# Playwright 2-browser real-time E2E test (against running stack)
+cd frontend && npm run test:e2e
 ```
+
+### Fixture, Clock Strategy & Failure Artifact
+- **Clock Strategy**: All domain logic reads time from `TimeProvider` bound to `APP_NOW` (`2026-11-11T15:00:00Z`) in `America/Chicago`. The meeting timer anchors its client tick to the server-computed `elapsed_seconds` snapshot rather than `Date.now()` vs `section_started_at`, keeping the timer accurate under any `APP_NOW`.
+- **Fixture Strategy**: Backend tests use an isolated temporary SQLite WAL database seeded idempotently from `seed.json`, enabling true multi-threaded concurrency testing on the `idx_unsolved_measurable_issue` partial unique index. Playwright uses two isolated `BrowserContext` instances (`u2` Facilitator, `u4` Attendee).
+- **Failure Artifact**: A captured Playwright trace from debugging a timing race in the E2E suite is included at [`docs/artifacts/sample-failure-trace.zip`](./docs/artifacts/sample-failure-trace.zip) (inspect via `npx playwright show-trace docs/artifacts/sample-failure-trace.zip`).
 
 ---
 

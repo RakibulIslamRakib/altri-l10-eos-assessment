@@ -8,9 +8,10 @@ interface IssuesSectionProps {
   teamId: string;
   isReadOnly?: boolean;
   onTodoCreated?: () => void;
+  refreshKey?: number;
 }
 
-export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated }: IssuesSectionProps) {
+export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated, refreshKey = 0 }: IssuesSectionProps) {
   const [unsolved, setUnsolved] = useState<any[]>([]);
   const [solved, setSolved] = useState<any[]>([]);
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
@@ -40,8 +41,10 @@ export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated }: Iss
         // Eligible todo owners: Admins and Team Members (exclude observers)
         const eligible = teamDetail.members.filter((m: any) => m.role !== "observer");
         setTeamMembers(eligible);
-        if (eligible.length > 0 && !todoOwnerId) {
-          setTodoOwnerId(eligible[0].id);
+        if (eligible.length > 0) {
+          setTodoOwnerId((prev) =>
+            eligible.some((m: any) => m.id === prev) ? prev : eligible[0].id
+          );
         }
         setLoading(false);
       })
@@ -55,7 +58,7 @@ export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated }: Iss
     loadData();
     window.addEventListener("altri_user_changed", loadData);
     return () => window.removeEventListener("altri_user_changed", loadData);
-  }, [teamId]);
+  }, [teamId, refreshKey]);
 
   const handleCreateIssue = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -230,8 +233,10 @@ export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated }: Iss
                   <td className="px-3 py-2.5 text-gray-600">
                     {issue.owner_name}
                   </td>
-                  <td className="px-3 py-2.5 text-gray-500 font-mono text-[11px]">
-                    {issue.measurable_id ? `${issue.measurable_id} (${issue.week_start})` : "-"}
+                  <td className="px-3 py-2.5 text-gray-500 text-[11px]">
+                    {issue.measurable_id
+                      ? `${issue.measurable_name || issue.measurable_id} (${issue.week_start})`
+                      : "-"}
                   </td>
                   <td className="px-3 py-2.5 text-gray-500">
                     {new Date(issue.created_at).toLocaleDateString()}
