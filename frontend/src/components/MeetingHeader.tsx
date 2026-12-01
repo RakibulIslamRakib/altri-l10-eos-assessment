@@ -101,7 +101,7 @@ export function MeetingHeader({
       </div>
 
       {/* Agenda Progression Bar */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {sections.map((sec, idx) => {
           const isCurrent = sec.id === meeting.current_section;
           const isPassed =

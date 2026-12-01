@@ -148,7 +148,7 @@ export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated, refre
       {/* New Issue Form */}
       {isCreating && (
         <form onSubmit={handleCreateIssue} className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 space-y-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input
               type="text"
               placeholder="Issue title (required)..."
@@ -169,25 +169,27 @@ export function IssuesSection({ teamId, isReadOnly = false, onTodoCreated, refre
               <option value="2">Priority 2</option>
               <option value="1">Priority 1 (Lowest)</option>
             </select>
-            <button
-              type="submit"
-              className="rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              Create
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsCreating(false)}
-              className="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              Cancel
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                className="flex-1 sm:flex-none rounded bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Create
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsCreating(false)}
+                className="flex-1 sm:flex-none rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </form>
       )}
 
       {/* Unsolved Issues Table */}
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
         <table className="min-w-full divide-y divide-gray-200 text-left text-xs">
           <thead className="bg-gray-50 font-semibold text-gray-700">
             <tr>

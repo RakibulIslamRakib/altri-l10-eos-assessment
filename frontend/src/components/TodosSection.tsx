@@ -93,7 +93,7 @@ export function TodosSection({ teamId, isReadOnly = false, refreshKey = 0 }: Tod
       </div>
 
       {/* To-Dos Table */}
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
         <table className="min-w-full divide-y divide-gray-200 text-left text-xs">
           <thead className="bg-gray-50 font-semibold text-gray-700">
             <tr>
